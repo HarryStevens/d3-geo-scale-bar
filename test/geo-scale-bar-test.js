@@ -1,107 +1,102 @@
-const fs = require("fs"),
-    tape = require("tape"),
-    jsdom = require("jsdom"),
-    d3 = Object.assign({}, require("d3-geo"), require("d3-selection"), require("../"));
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+import {geoMercator} from "d3-geo";
+import {select} from "d3-selection";
+import {JSDOM} from "jsdom";
+import * as d3 from "d3-geo-scale-bar";
 
-tape("geoScaleBar() has the expected defaults", test => {
+test("geoScaleBar() has the expected defaults", () => {
   const s = d3.geoScaleBar();
-  test.equal(s.units(), "kilometers");
-  test.equal(s.radius(), 6371.0088);
-  test.equal(s.left(), 0);
-  test.equal(s.top(), 0);
-  test.equal(s.tickPadding(), 2);
-  test.equal(s.tickSize(), 4);
-  test.equal(s.zoomClamp(), true);
-  test.equal(s.zoomFactor(), 1);
-  test.end();
+  assert.equal(s.units(), "kilometers");
+  assert.equal(s.radius(), 6371.0088);
+  assert.equal(s.left(), 0);
+  assert.equal(s.top(), 0);
+  assert.equal(s.tickPadding(), 2);
+  assert.equal(s.tickSize(), 4);
+  assert.equal(s.zoomClamp(), true);
+  assert.equal(s.zoomFactor(), 1);
 });
 
-tape("Orientation methods are exported", test => {
-  test.equal(d3.geoScaleBottom(), 1);
-  test.equal(d3.geoScaleTop(), -1);
+test("Orientation methods are exported", () => {
+  assert.equal(d3.geoScaleBottom(), 1);
+  assert.equal(d3.geoScaleTop(), -1);
   const s = d3.geoScaleBar().orient(d3.geoScaleBottom);
-  test.equal(s.orient(), "bottom");
+  assert.equal(s.orient(), "bottom");
   s.orient(d3.geoScaleTop);
-  test.equal(s.orient(), "top");
-  test.end();
+  assert.equal(s.orient(), "top");
 });
 
-tape("Units objects are exported", test => {
+test("Units objects are exported", () => {
   const feet = d3.geoScaleFeet;
-  test.equal(feet.units, "feet");
-  test.equal(feet.radius, 20902259.664);
+  assert.equal(feet.units, "feet");
+  assert.equal(feet.radius, 20902259.664);
 
   const kilometers = d3.geoScaleKilometers;
-  test.equal(kilometers.units, "kilometers");
-  test.equal(kilometers.radius, 6371.0088);
+  assert.equal(kilometers.units, "kilometers");
+  assert.equal(kilometers.radius, 6371.0088);
 
   const meters = d3.geoScaleMeters;
-  test.equal(meters.units, "meters");
-  test.equal(meters.radius, 6371008.8);
+  assert.equal(meters.units, "meters");
+  assert.equal(meters.radius, 6371008.8);
 
   const miles = d3.geoScaleMiles;
-  test.equal(miles.units, "miles");
-  test.equal(miles.radius, 3958.7613);
+  assert.equal(miles.units, "miles");
+  assert.equal(miles.radius, 3958.7613);
 
   const s = d3.geoScaleBar().units(feet);
-  test.equal(s.units(), "feet");
-  test.equal(s.radius(), 20902259.664);
+  assert.equal(s.units(), "feet");
+  assert.equal(s.radius(), 20902259.664);
 
   s.units(kilometers);
-  test.equal(s.units(), "kilometers");
-  test.equal(s.radius(), 6371.0088);
+  assert.equal(s.units(), "kilometers");
+  assert.equal(s.radius(), 6371.0088);
 
   s.units(meters);
-  test.equal(s.units(), "meters");
-  test.equal(s.radius(), 6371008.8);
+  assert.equal(s.units(), "meters");
+  assert.equal(s.radius(), 6371008.8);
 
   s.units(miles);
-  test.equal(s.units(), "miles");
-  test.equal(s.radius(), 3958.7613);
-
-  test.end();
+  assert.equal(s.units(), "miles");
+  assert.equal(s.radius(), 3958.7613);
 });
 
-tape("scaleBar.extent(extent) sets the extent explicitly", test => {
+test("scaleBar.extent(extent) sets the extent explicitly", () => {
   const s = d3.geoScaleBar().extent([[0, 0], [100, 100]]);
-  test.deepEqual(s.extent(), [[0, 0], [100, 100]]);
-  test.end();
+  assert.deepEqual(s.extent(), [[0, 0], [100, 100]]);
 });
 
-tape("scaleBar.size(size) sets the size explicitly and the extent implicitly", test => {
+test("scaleBar.size(size) sets the size explicitly and the extent implicitly", () => {
   const s = d3.geoScaleBar().size([100, 100]);
-  test.deepEqual(s.extent(), [[0, 0], [100, 100]]);
-  test.deepEqual(s.size(), [100, 100]);
-  test.end();
+  assert.deepEqual(s.extent(), [[0, 0], [100, 100]]);
+  assert.deepEqual(s.size(), [100, 100]);
 });
 
-tape("scaleBar(selection) produces the expected result", test => {
-  const bodyActual = (new jsdom.JSDOM("<!DOCTYPE html><svg></svg>")).window.document.body;      
-  const bodyExpected = (new jsdom.JSDOM(file("geo-scale-bar.html"))).window.document.body;
-  
+test("scaleBar(selection) produces the expected result", () => {
+  const bodyActual = (new JSDOM("<!DOCTYPE html><svg></svg>")).window.document.body;
+  const bodyExpected = (new JSDOM(file("geo-scale-bar.html"))).window.document.body;
+
   const india = JSON.parse(file("data/india.json"));
   const size = [900, 600];
-  const projection = d3.geoMercator().fitSize(size, india);
+  const projection = geoMercator().fitSize(size, india);
   const s = d3.geoScaleBar()
       .size(size)
       .projection(projection)
       .distance(1000)
       .left(.1)
       .top(.1);
-      
-  const svg = d3.select(bodyActual).select("svg").attr("width", size[0]).attr("height", size[1]);
+
+  const svg = select(bodyActual).select("svg").attr("width", size[0]).attr("height", size[1]);
   svg.append("g").call(s);
-  test.equal(bodyActual.outerHTML, bodyExpected.outerHTML);
-  test.end();
+  assert.equal(bodyActual.outerHTML, bodyExpected.outerHTML);
 });
 
-tape("Properly rounds decimal ticks", test => {
-  const body = (new jsdom.JSDOM("<!DOCTYPE html><svg></svg>")).window.document.body;      
-  
+test("Properly rounds decimal ticks", () => {
+  const body = (new JSDOM("<!DOCTYPE html><svg></svg>")).window.document.body;
+
   const monaco = JSON.parse(file("data/monaco.json"));
   const size = 500;
-  const projection = d3.geoMercator().fitSize([size, size], monaco);
-  const path = d3.geoPath(projection);
+  const projection = geoMercator().fitSize([size, size], monaco);
 
   const s = d3.geoScaleBar()
     .top(.1)
@@ -109,43 +104,40 @@ tape("Properly rounds decimal ticks", test => {
     .projection(projection)
     .size([size, size]);
 
-  const svg = d3.select(body).select("svg")
+  const svg = select(body).select("svg")
       .attr("width", size)
       .attr("height", size);
-  
+
   const bar = svg.append("g")
       .call(s);
 
   const array = [];
   bar.selectAll(".tick").each(function(){
-    array.push(+d3.select(this).text())
+    array.push(+select(this).text())
   });
-  
-  test.deepEqual(array, [0, 0.25, 0.5, 1]);
-  test.end();
+
+  assert.deepEqual(array, [0, 0.25, 0.5, 1]);
 });
 
-tape("scaleBar.distance() gets distance after scale bar is appended", test => {
-  const body = (new jsdom.JSDOM("<!DOCTYPE html><svg></svg>")).window.document.body;      
-  
+test("scaleBar.distance() gets distance after scale bar is appended", () => {
+  const body = (new JSDOM("<!DOCTYPE html><svg></svg>")).window.document.body;
+
   const india = JSON.parse(file("data/india.json"));
   const size = [900, 600];
-  const projection = d3.geoMercator().fitSize(size, india);
+  const projection = geoMercator().fitSize(size, india);
   const s = d3.geoScaleBar()
       .size(size)
       .projection(projection)
       .distance(1000)
       .left(.1)
       .top(.1);
-      
-  const svg = d3.select(body).select("svg").attr("width", size[0]).attr("height", size[1]);
+
+  const svg = select(body).select("svg").attr("width", size[0]).attr("height", size[1]);
   svg.append("g").call(s);
 
-  test.equal(s.distance(), 1000);
-
-  test.end();
+  assert.equal(s.distance(), 1000);
 });
 
 function file(file) {
-  return fs.readFileSync(`${__dirname}/${file}`, "utf8").replace(/\n\s*/mg, "");
+  return readFileSync(new URL(file, import.meta.url), "utf8").replace(/\n\s*/mg, "");
 }

@@ -1,6 +1,6 @@
-import { default as geoDistance } from "./geo/distance";
-import { default as geoScaleBottom } from "./orient/bottom";
-import { default as geoScaleKilometers } from "./units/kilometers";
+import {geoDistance} from "d3-geo";
+import geoScaleBottom from "./orient/bottom.js";
+import geoScaleKilometers from "./units/kilometers.js";
 
 export default function(){
   let extent = null,
