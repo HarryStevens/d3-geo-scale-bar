@@ -29,18 +29,15 @@
     "postpublish": "zip -j build/d3-geo-scale-bar.zip -- LICENSE README.md build/d3-geo-scale-bar.js build/d3-geo-scale-bar.min.js"
   },
   "devDependencies": {
-    "@babel/core": "^7.7.7",
-    "@babel/preset-env": "^7.7.7",
-    "babel": "^6.23.0",
+    "@babel/core": "^7.29.1",
+    "@babel/preset-env": "^7.29.0",
+    "@rollup/plugin-babel": "^6.1.0",
     "d3-geo": "^1.11.9",
     "d3-selection": "^1.3.0",
-    "jsdom": "16",
+    "jsdom": "^27.4.0",
     "package-preamble": "0.1",
-    "rollup": "^0.62.0",
-    "rollup-plugin-babel": "^4.3.3",
-    "rollup-plugin-node-resolve": "^3.3.0",
+    "rollup": "^4.59.0",
     "tape": "4",
     "uglify-js": "^2.8.11"
-  },
-  "dependencies": {}
+  }
 }

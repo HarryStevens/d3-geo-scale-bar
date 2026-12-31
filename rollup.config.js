@@ -1,7 +1,6 @@
-import babel from "rollup-plugin-babel";
-import resolve from "rollup-plugin-node-resolve";
+const { babel } = require("@rollup/plugin-babel");
 
-export default {
+module.exports = {
   input: "index.js",
   output: {
     extend: true,
@@ -10,10 +9,8 @@ export default {
     name: "d3"
   },
   plugins: [
-    resolve({
-      only: ["d3-format"]
-    }),
     babel({
+      babelHelpers: "bundled",
       exclude: "node_modules/**"
     })
   ]
