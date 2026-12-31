@@ -1,6 +1,7 @@
 name: Publish
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -17,6 +18,7 @@ jobs:
 
   publish:
     needs: ci
+    if: github.ref == 'refs/heads/main' && vars.D3_GEO_SCALE_BAR_PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write

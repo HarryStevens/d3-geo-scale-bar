@@ -206,8 +206,14 @@ Use Node.js 22 or 24 and run `npm ci`. Run `npm test` to build and test the pack
 
 ### Releases
 
-CI builds and tests pull requests on Node.js 22 and 24. Each push to `main`, including a merged pull request, runs the same checks before publishing. Use pull requests for all changes to `main` if you want only merges to release.
+CI builds and tests pull requests and pushes to `main` on Node.js 22 and 24. Publishing is off by default. While disabled, CI still runs and the workflow skips the version bump, Git tag and npm upload.
 
-Before the first release, configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `d3-geo-scale-bar`. Select GitHub Actions, owner `HarryStevens`, repository `d3-geo-scale-bar` and workflow filename `publish.yml`. Leave the environment blank. The workflow uses OIDC and needs no stored npm token. Allow GitHub Actions to write the version commit to `main` and create version tags.
+To enable releases after setting up npm access, follow these steps.
+
+1. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `d3-geo-scale-bar`. Select GitHub Actions, owner `HarryStevens`, repository `d3-geo-scale-bar` and workflow filename `publish.yml`. Leave the environment blank. The workflow uses OIDC and needs no stored npm token.
+2. Allow GitHub Actions to write the version commit to `main` and create version tags. In [GitHub Actions variables](https://github.com/HarryStevens/d3-geo-scale-bar/settings/variables/actions), create a repository variable named `D3_GEO_SCALE_BAR_PUBLISH_ENABLED` with the value `true`.
+3. To release immediately, open [Publish](https://github.com/HarryStevens/d3-geo-scale-bar/actions/workflows/publish.yml), select **Run workflow**, choose `main` and run it. Otherwise the next push to `main` will trigger the first release.
+
+Each manual run on `main` or push to `main` (including a merged pull request) publishes after CI passes. Delete the variable or set it to `false` to pause future releases.
 
 The workflow runs `npm version patch`. This promotes `2.0.0-0` to `2.0.0` on the first release and increments the patch number on subsequent releases. It pushes the version commit and tag together using GitHub's built-in token, then publishes the tarball with provenance. If npm publishing fails after that push, rerun the failed job while the release commit is still at the tip of `main`.
