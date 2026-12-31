@@ -4,13 +4,11 @@ d3-geo-scale-bar is a JavaScript library and [D3.js](https://d3js.org/) plugin t
 
 ## Installing
 
-Install the package alongside the D3 modules you use for projection and rendering.
-
 ```sh
-npm install d3-geo-scale-bar d3-geo d3-selection
+npm install d3-geo-scale-bar -S
 ```
 
-Version 2 uses ES modules. Import the named exports from the package root. For example, given an SVG element and your map's GeoJSON data, use the same projection for the map and the scale bar.
+This package uses ES modules. Import the named exports from the package root. For example, given an SVG element and your map's GeoJSON data, use the same projection for the map and the scale bar.
 
 ```js
 import {geoMercator} from "d3-geo";
@@ -21,7 +19,11 @@ const size = [960, 500];
 const projection = geoMercator().fitSize(size, geoJSON);
 const scaleBar = geoScaleBar().projection(projection).size(size).left(0.1).top(0.9);
 
-select("svg").attr("viewBox", [0, 0, ...size]).append("g").call(scaleBar);
+select("svg")
+    .attr("width", size[0])
+    .attr("height", size[1])
+  .append("g")
+    .call(scaleBar);
 ```
 
 For classic browser scripts, load D3 first. The UMD bundle adds `geoScaleBar` and the other exports to the existing `d3` global and uses its `geoDistance` function.
