@@ -1,6 +1,6 @@
 {
   "name": "d3-geo-scale-bar",
-  "version": "1.2.5",
+  "version": "2.0.0-0",
   "description": "Displays automatic scale bars for projected geospatial data.",
   "keywords": [
     "d3",
@@ -15,29 +15,37 @@
     "name": "Harry Stevens",
     "url": "http://harryjstevens.com/"
   },
-  "main": "build/d3-geo-scale-bar.js",
-  "module": "index",
-  "jsnext:main": "index",
   "repository": {
     "type": "git",
-    "url": "https://github.com/HarryStevens/d3-geo-scale-bar"
+    "url": "https://github.com/HarryStevens/d3-geo-scale-bar.git"
   },
+  "type": "module",
+  "files": [
+    "dist/*.js",
+    "dist/*.mjs"
+  ],
+  "main": "dist/d3-geo-scale-bar.mjs",
+  "module": "dist/d3-geo-scale-bar.mjs",
+  "unpkg": "dist/d3-geo-scale-bar.min.js",
+  "jsdelivr": "dist/d3-geo-scale-bar.min.js",
+  "exports": {
+    "umd": "./dist/d3-geo-scale-bar.min.js",
+    "default": "./dist/d3-geo-scale-bar.mjs"
+  },
+  "sideEffects": false,
   "scripts": {
-    "pretest": "rm -rf build && mkdir build && rollup -c --banner \"$(preamble)\"",
-    "test": "tape 'test/**/*-test.js'",
-    "prepublishOnly": "npm run test && uglifyjs build/d3-geo-scale-bar.js -c -m -o build/d3-geo-scale-bar.min.js",
-    "postpublish": "zip -j build/d3-geo-scale-bar.zip -- LICENSE README.md build/d3-geo-scale-bar.js build/d3-geo-scale-bar.min.js"
+    "build": "rollup -c",
+    "test": "node --test",
+    "prepack": "npm run build",
+    "pretest": "npm run build"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.1"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.1",
-    "@babel/preset-env": "^7.29.0",
-    "@rollup/plugin-babel": "^6.1.0",
-    "d3-geo": "^1.11.9",
-    "d3-selection": "^1.3.0",
+    "@rollup/plugin-terser": "^1.1.0",
+    "d3-selection": "^3.0.0",
     "jsdom": "^27.4.0",
-    "package-preamble": "0.1",
-    "rollup": "^4.59.0",
-    "tape": "4",
-    "uglify-js": "^2.8.11"
+    "rollup": "^4.59.0"
   }
 }
