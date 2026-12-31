@@ -5,7 +5,7 @@ d3-geo-scale-bar is a JavaScript library and [D3.js](https://d3js.org/) plugin t
 ## Installing
 
 ```sh
-npm install d3-geo-scale-bar -S
+npm i d3-geo-scale-bar -S
 ```
 
 This package uses ES modules. Import the named exports from the package root. For example, given an SVG element and your map's GeoJSON data, use the same projection for the map and the scale bar.
