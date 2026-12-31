@@ -203,3 +203,11 @@ If <i>k</i> is not specified, returns the current zoom factor.
 ## Development
 
 Use Node.js 22 or 24 and run `npm ci`. Run `npm test` to build and test the package, or `npm run build` to generate the ES module and UMD bundles in `dist/`. Run `npm pack --dry-run` to inspect the files that npm will publish.
+
+### Releases
+
+CI builds and tests pull requests on Node.js 22 and 24. Each push to `main`, including a merged pull request, runs the same checks before publishing. Use pull requests for all changes to `main` if you want only merges to release.
+
+Before the first release, configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `d3-geo-scale-bar`. Select GitHub Actions, owner `HarryStevens`, repository `d3-geo-scale-bar` and workflow filename `publish.yml`. Leave the environment blank. The workflow uses OIDC and needs no stored npm token. Allow GitHub Actions to write the version commit to `main` and create version tags.
+
+The workflow runs `npm version patch`. This promotes `2.0.0-0` to `2.0.0` on the first release and increments the patch number on subsequent releases. It pushes the version commit and tag together using GitHub's built-in token, then publishes the tarball with provenance. If npm publishing fails after that push, rerun the failed job while the release commit is still at the tip of `main`.

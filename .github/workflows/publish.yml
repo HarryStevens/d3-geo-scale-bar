@@ -1,0 +1,54 @@
+name: Publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-main
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Prepare the release and reserve its version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag=$(npm version patch --no-git-tag-version)
+          git add package.json package-lock.json
+          npm pack
+
+          # A retry after a failed publish must use the same source and version.
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "$tag^")" = "$GITHUB_SHA"
+            test "$(git rev-parse "$tag")" = "$(git rev-parse origin/main)"
+            git diff --cached --exit-code "$tag"
+          else
+            git commit -m "Release $tag"
+            git tag "$tag"
+            # Reject stale releases if main advanced during CI. The built-in
+            # token's push does not start another workflow run.
+            git push --atomic origin HEAD:main "refs/tags/$tag"
+          fi
+      - name: Publish with npm trusted publishing
+        run: npm publish ./d3-geo-scale-bar-*.tgz --access public --provenance
